@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.5s ease-in-out;
+    }
+
+    .container {
+      margin-top: 50px;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      margin-left: 5px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      background: #007BFF;
+      color: white;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #weatherBox {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 20px;
+      border-radius: 10px;
+      display: inline-block;
+      background-position: 40%;
+      margin-top: 20px;
+      min-width: 100px;
+    }
+
+    #weatherBox img {
+      width: 80px;
+      height: 80px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌤 Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div id="weatherBox">
+      <p>Enter a city to see weather 🌎</p>
+    </div>
+  </div>
+
+  <script>
+    // Store image URLs in one place for easy changes
+    const backgrounds = {
+      main: "https://i.pinimg.com/1200x/f6/46/3b/f6463bb9f3dbc262dffb12b5134b500c.jpg",
+      default: "https://i.pinimg.com/736x/6d/4a/02/6d4a022b29ce165692672be0d35ec1df.jpg",
+      cloud: "https://i.pinimg.com/1200x/3e/96/ba/3e96ba5e50cc5906f252ea287da57ba4.jpg",
+      rain: "https://i.pinimg.com/736x/03/be/06/03be0683b8f765b1113569b3d88cf9c0.jpg",
+      clear: "https://i.pinimg.com/736x/56/6e/9b/566e9ba9da24d49abe312dd7ec21cfbb.jpg",
+      snow: "https://i.pinimg.com/736x/fe/6a/19/fe6a199c41827c3e76bc6acb0849b505.jpg",
+      error: "https://i.pinimg.com/1200x/3e/b4/d6/3eb4d682d03dd43b5e6ceaab56317285.jpg",
+      haze:"https://i.pinimg.com/736x/05/0b/b9/050bb9244c451b39860576c96e7a38f1.jpg"
+    };
+
+    document.body.style.backgroundImage = `url(${backgrounds.main})`;
+
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      const apiKey = "18e5035147e9b2e08f6d21334b6a7c98"; // 🔑 replace with your real API key
+
+      if (!city) {
+        document.getElementById("weatherBox").innerHTML = `<p>Please enter a city name.</p>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`
+        );
+        const data = await res.json();
+
+        if (data.cod !== 200) {
+          document.getElementById("weatherBox").innerHTML = `<p>${data.message}</p>`;
+          document.body.style.backgroundImage = `url(${backgrounds.error})`;
+          return;
+        }
+
+        const weatherMain = data.weather[0].main.toLowerCase();
+        const weatherDescription = data.weather[0].description;
+        const temperature = data.main.temp;
+        const icon = data.weather[0].icon;
+
+        // Change background dynamically based on weather
+        if (weatherMain.includes("cloud")) {
+          document.body.style.backgroundImage = `url(${backgrounds.cloud})`;
+        } else if (weatherMain.includes("rain")) {
+          document.body.style.backgroundImage = `url(${backgrounds.rain})`;
+        } else if (weatherMain.includes("clear")) {
+          document.body.style.backgroundImage = `url(${backgrounds.clear})`;
+        } else if (weatherMain.includes("snow")) {
+          document.body.style.backgroundImage = `url(${backgrounds.snow})`;
+        } 
+        else if (weatherMain.includes("haze")) {
+          document.body.style.backgroundImage = `url(${backgrounds.haze})`;
+        }else {
+          document.body.style.backgroundImage = `url(${backgrounds.default})`;
+        }
+
+        // Display weather info nicely
+        document.getElementById("weatherBox").innerHTML = `
+          <h2>${data.name}</h2>
+          <p>${weatherDescription}</p>
+          <p>🌡️ ${temperature} °C</p>
+          <img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="Weather Icon">
+        `;
+      } catch (error) {
+        document.getElementById("weatherBox").innerHTML = `<p>Error fetching weather data.</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
